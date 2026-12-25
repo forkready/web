@@ -26,6 +26,10 @@ test("each entry links to its file and to a correction", () => {
   assert.doesNotMatch(board(finding("example-wallet", "unknown")), /blob\/HEAD/);
 });
 
+test("the board says that not ready does not mean broken", () => {
+  assert.match(board(finding("a/a", "appears not ready")), /does not mean that an app is broken/);
+});
+
 test("no label is stronger than “appears”", () => {
   const page = board(finding("a/a", "appears ready"), finding("b/b", "appears not ready"));
   assert.doesNotMatch(page, /<\/span> (Ready|Not ready)/);
