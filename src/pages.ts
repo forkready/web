@@ -65,6 +65,7 @@ function index(board: Board): Html {
 ${RESULTS.map((r) => html`<li>${badge(TONE[r], TITLE[r])}: ${count(r)}</li>
 `)}</ul>
 <p>“Unknown” is not “not ready”. It means that the public code did not give a clear answer.</p>
+<p>“Appears not ready” does not mean that an app is broken. It means that the library in the public code is older than the first one listed for this upgrade. An app that never meets the new kinds of data can go on working.</p>
 <h2>Projects</h2>
 <ul class="cards">
 ${sorted.map((f) => html`<li>
