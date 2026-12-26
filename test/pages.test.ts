@@ -34,3 +34,43 @@ test("no label is stronger than “appears”", () => {
   const page = board(finding("a/a", "appears ready"), finding("b/b", "appears not ready"));
   assert.doesNotMatch(page, /<\/span> (Ready|Not ready)/);
 });
+
+test("upgrade page renders plain date without JavaScript", () => {
+  const upgrade = render(JSON.stringify({ rules, findings: [] }), context).get("upgrade.html")!;
+  assert.match(upgrade, /<time data-upgrade-date="2026-11-23" datetime="2026-11-23">2026-11-23<\/time>/);
+  assert.doesNotMatch(upgrade, /\((today|in \d+ day|\d+ day)/);
+});
+
+test("page.js formats UTC relative days accurately across edges", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vm = await import("node:vm");
+  const script = readFileSync(new URL("../public/page.js", import.meta.url), "utf8");
+
+  function runAt(upgradeDate: string, nowIso: string): string {
+    const el = { dataset: { upgradeDate }, textContent: upgradeDate };
+    const checked = { dataset: { checkedAt: nowIso, oldAfterDays: "999" }, after: () => {} };
+    const RealDate = Date;
+    class FixedDate extends RealDate {
+      constructor(value: number | string = nowIso) {
+        super(value);
+      }
+      static override now() { return RealDate.parse(nowIso); }
+    }
+    vm.runInNewContext(script, {
+      Date: FixedDate,
+      document: {
+        querySelector: (sel: string) => (sel === "[data-checked-at]" ? checked : null),
+        querySelectorAll: (sel: string) => (sel === "[data-upgrade-date]" ? [el] : []),
+        createElement: () => ({ className: "", textContent: "" }),
+      },
+    });
+    return el.textContent;
+  }
+
+  assert.equal(runAt("2026-12-25", "2026-12-25T00:00:00Z"), "2026-12-25 (today)");
+  assert.equal(runAt("2026-12-25", "2026-12-25T23:59:59Z"), "2026-12-25 (today)");
+  assert.equal(runAt("2026-12-26", "2026-12-25T23:59:59Z"), "2026-12-26 (in 1 day)");
+  assert.equal(runAt("2027-01-06", "2026-12-25T12:00:00Z"), "2027-01-06 (in 12 days)");
+  assert.equal(runAt("2026-12-24", "2026-12-25T00:00:01Z"), "2026-12-24 (1 day ago)");
+  assert.equal(runAt("2026-12-22", "2026-12-25T12:00:00Z"), "2026-12-22 (3 days ago)");
+});

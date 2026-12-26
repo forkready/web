@@ -91,7 +91,7 @@ function correction(f: Finding): Html {
 
 function upgrade(board: Board): Html {
   return html`<dl>
-<dt>On mainnet since</dt><dd>${board.date}</dd>
+<dt>On mainnet since</dt><dd><time data-upgrade-date="${board.date}" datetime="${board.date}">${board.date}</time></dd>
 <dt>Source</dt><dd>${link(board.source, "Stellar's list of versions")}</dd>
 </dl>
 <h2>Versions that are needed</h2>
