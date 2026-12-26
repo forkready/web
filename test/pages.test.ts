@@ -14,6 +14,31 @@ test("the three results are counted separately", () => {
   assert.match(page, /Unknown<\/span>: 2/);
 });
 
+test("the result filter starts hidden with three checked boxes and a live count", () => {
+  const page = board(
+    finding("a/a", "appears ready"),
+    finding("b/b", "appears not ready"),
+    finding("c/c", "unknown"),
+  );
+  // Hidden in the static page, so without JavaScript no boxes are shown
+  // and every project below stays visible.
+  assert.match(page, /<fieldset class="filter" data-result-filter hidden>/);
+  assert.match(page, /<legend>Show projects that<\/legend>/);
+  for (const [value, label] of [
+    ["appears ready", "Appears ready"],
+    ["appears not ready", "Appears not ready"],
+    ["unknown", "Unknown"],
+  ]) {
+    assert.match(page, new RegExp(`<input type="checkbox" value="${value}" checked> ${label}`));
+  }
+  assert.equal(page.match(/type="checkbox"/g)?.length, 3);
+  assert.match(page, /<p class="filter-status" role="status" aria-live="polite"><\/p>/);
+  for (const result of ["appears ready", "appears not ready", "unknown"]) {
+    assert.match(page, new RegExp(`<li data-result="${result}">`));
+  }
+  assert.doesNotMatch(page, /<li data-result="[^"]*" hidden>/);
+});
+
 test("projects are sorted by name, not by result", () => {
   const page = board(finding("z/ready", "appears ready"), finding("a/late", "appears not ready"));
   assert.ok(page.indexOf("a/late") < page.indexOf("z/ready"));
