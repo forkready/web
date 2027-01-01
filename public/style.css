@@ -31,6 +31,13 @@ p, li { max-width: 42rem; }
 .cards { display: grid; gap: 1rem; margin: 1.25rem 0; padding: 0; list-style: none; }
 .cards > li { max-width: none; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
 .cards p { margin: 0.5rem 0 0; }
+.cards > li[hidden] { display: none; }
+.filter { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; min-width: 0; margin: 1rem 0 0; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+.filter[hidden] { display: none; }
+.filter legend { padding: 0 0.25rem; font-weight: 600; }
+.filter label { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0; font-weight: 400; cursor: pointer; }
+.filter input { width: auto; max-width: none; margin: 0; padding: 0; }
+.filter-status { flex-basis: 100%; margin: 0; color: var(--soft); }
 .badge { display: inline-block; font-weight: 600; }
 .good { color: var(--good); }
 .look { color: var(--look); }

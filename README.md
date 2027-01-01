@@ -43,7 +43,7 @@ npm run build -- --results ../results.json --checked-at "$(date -u +%Y-%m-%dT%H:
 
 | Page | What it shows |
 |---|---|
-| Board | Every listed project, its result, and the upgrade date with its source |
+| Board | Every listed project, its result, a filter for the three results, and the upgrade date with its source |
 | Upgrade | Which versions are needed and where that is written |
 | Project (planned) | More detail: every version found, and what to update |
 
